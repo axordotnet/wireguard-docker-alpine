@@ -1,6 +1,6 @@
 services:
   wireguard:
-    image: ghcr.io/axordotnet/wireguard-docker-alpine:1.1.0
+    image: ghcr.io/axordotnet/wireguard-docker-alpine:1.2.0
     # For a local build: docker compose build
     build: .
     network_mode: host

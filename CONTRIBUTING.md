@@ -7,12 +7,14 @@ Repository code is MIT licensed; bundled dependencies retain their own licenses.
 On a disposable Linux host with Docker and a free 172.30.90.0/24 subnet:
 
 ~~~sh
-sh -n entrypoint.sh
-bash -n tests/tunnel.sh
-shellcheck entrypoint.sh tests/tunnel.sh
+sh -n entrypoint.sh healthcheck.sh
+bash -n wg-quick-mode.sh tests/tunnel.sh
+shellcheck entrypoint.sh healthcheck.sh tests/tunnel.sh
+shellcheck --shell=bash --exclude=SC2034,SC2154,SC2317 wg-quick-mode.sh
 docker compose config --quiet
 docker build --pull --no-cache -t wireguard-test .
-bash tests/tunnel.sh wireguard-test
+bash tests/tunnel.sh wireguard-test kernel
+bash tests/tunnel.sh wireguard-test userspace
 ~~~
 
 CI tests a bidirectional tunnel, graceful shutdown and failure cases with the
@@ -21,4 +23,6 @@ compatible. Platform-specific compatibility should also be tested on the relevan
 
 Review Dependabot PRs and merge only after checks succeed. Major Alpine or Action
 updates require review of upstream release notes. No automatic merging is enabled.
-For releases create a new semantic Git tag (vX.Y.Z); never reuse a version.
+For releases follow [the maintenance procedure](docs/maintenance.md): bump VERSION,
+add release notes and squash-merge a PR titled release: vX.Y.Z. The pipeline
+creates the tag and GitHub release; never reuse a version.

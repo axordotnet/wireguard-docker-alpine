@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-12
+
+- Upgrade Alpine from 3.24.4 to 3.25.0 (Dependabot).
+- Refuse SaveConfig = true at startup: saving to the read-only mount would abort
+  wg-quick down and leave the wg-proxy interface behind. Warn on DNS directives.
+- Trivy scanner v0.77.0; Dependabot three-day cooldown and grouped docker/* actions.
+- Executable permissions set at COPY time (fewer image layers).
+- Fix contribution instructions (all scripts, both test modes, release procedure)
+  and the French README (Alpine version, local tests).
+
 ## 1.1.0 — 2026-11-13
 
 - Explicit kernel/userspace selection, IPv4/IPv6 and restart regression tests.

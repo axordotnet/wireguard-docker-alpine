@@ -53,7 +53,7 @@ Le healthcheck confirme seulement que l'interface existe. Vérifier un handshake
 récent, les compteurs de transfert et l'accès au service distant.
 `wg-quick` traite le fichier : DNS modifie le résolveur et peut échouer avec le système de fichiers en lecture seule ;
 gérer de préférence le DNS hors de ce conteneur. Préférer des routes précises plutôt qu'une route par défaut.
-Ne pas activer SaveConfig avec le montage en lecture seule.
+`SaveConfig = true` est refusé au démarrage, car le montage est en lecture seule.
 Les hooks PreUp/PostUp/etc. exécutent du code privilégié : ne charger que votre configuration.
 
 ## Intégration avec un reverse proxy
@@ -91,21 +91,22 @@ La validation CI ne garantit pas la compatibilité avec tous les systèmes hôte
   Conserver le digest précédent pour revenir en arrière.
 - Dependabot propose les mises à jour de la base Docker et des Actions.
 
-Alpine est fixé à la version 3.24.4, suivie quotidiennement par Dependabot ; les paquets installés sont ceux disponibles
+Alpine est fixé à la version 3.25.0, suivie quotidiennement par Dependabot ; les paquets installés sont ceux disponibles
 à la construction. Les reconstruire régulièrement et examiner les changements
 avant déploiement. La cadence CI ne met à jour aucun hôte automatiquement.
 
 Test local (machine Linux de test, réseau 172.30.90.0/24 disponible) :
 
 ~~~sh
-docker build -t wireguard-test .
-bash tests/tunnel.sh wireguard-test
+docker build --pull --no-cache -t wireguard-test .
+bash tests/tunnel.sh wireguard-test kernel
+bash tests/tunnel.sh wireguard-test userspace
 ~~~
 
 Les logiciels embarqués conservent leurs licences amont.
 Sources : [WireGuard](https://www.wireguard.com/),
 [wireguard-go](https://github.com/WireGuard/wireguard-go),
-[Alpine](https://pkgs.alpinelinux.org/package/v3.24/community/x86_64/wireguard-go),
+[Alpine](https://pkgs.alpinelinux.org/package/v3.25/community/x86_64/wireguard-go),
 [publication GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
 ## Sécurité et contribution
@@ -118,7 +119,7 @@ Les hooks qui écrivent ailleurs doivent être adaptés explicitement.
 Le réseau hôte reste un privilège important ; aucun kill switch n'est fourni.
 
 La CI applique ShellCheck et teste aussi le refus des configurations absentes,
-des exemples non renseignés et d'une interface déjà présente. Elle signale les
+des exemples non renseignés, de SaveConfig et d'une interface déjà présente. Elle signale les
 vulnérabilités et bloque celles HIGH/CRITICAL corrigeables. Le digest candidat
 publié est lui-même testé et scanné avant promotion vers les tags utilisateurs.
 Dependabot ouvre des PR quotidiennes pour Alpine et les Actions épinglées ;
@@ -129,11 +130,18 @@ Voir [SECURITY.md](../SECURITY.md), [CONTRIBUTING.md](../CONTRIBUTING.md) et
 [CHANGELOG.md](../CHANGELOG.md). Le code propre à ce dépôt est sous
 [licence MIT](../LICENSE). Les logiciels embarqués gardent leurs licences respectives.
 
+## Version 1.2.0
+
+Image basée sur Alpine 3.25.0. Le Compose utilise l'image stable 1.2.0.
+`SaveConfig = true` est désormais refusé au démarrage et une directive `DNS`
+produit un avertissement. Les mises à jour des Actions attendent trois jours
+avant d'être proposées par Dependabot.
+
 ## Version 1.1.0
 
 Choisir WG_IMPLEMENTATION=auto (défaut), kernel ou userspace.
 Le mode userspace force wireguard-go, même si le noyau prend en charge WireGuard.
-Le Compose utilise maintenant l'image stable 1.1.0.
+Le Compose utilisait alors l'image stable 1.1.0.
 
 Le contrôle de connectivité est optionnel : définir WG_HEALTHCHECK_TARGET avec
 l'adresse IP réelle du pair et ajouter compose.healthcheck.yaml au lancement.

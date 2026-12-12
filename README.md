@@ -19,8 +19,8 @@ Never commit private keys or real VPN configuration.
 ~~~sh
 umask 077
 test ! -e private.key || exit 1
-docker run --rm --entrypoint wg ghcr.io/axordotnet/wireguard-docker-alpine:1.1.0 genkey > private.key
-docker run --rm -i --entrypoint wg ghcr.io/axordotnet/wireguard-docker-alpine:1.1.0 pubkey < private.key > public.key
+docker run --rm --entrypoint wg ghcr.io/axordotnet/wireguard-docker-alpine:1.2.0 genkey > private.key
+docker run --rm -i --entrypoint wg ghcr.io/axordotnet/wireguard-docker-alpine:1.2.0 pubkey < private.key > public.key
 # Fill wg-proxy.conf using these keys and your actual peer settings.
 chmod 600 wg-proxy.conf
 docker compose config --quiet
@@ -49,8 +49,8 @@ wg-quick's upstream extension point and fails if that point disappears.
 The root filesystem and configuration mount are read-only; /run and /tmp use tmpfs.
 NET_ADMIN configures the tunnel. DAC_READ_SEARCH reads private configuration owned
 by another host UID. Mount only required files. no-new-privileges is enabled.
-Do not use SaveConfig with read-only mounts. DNS directives may require writable
-resolver files; configure DNS externally. Hooks run privileged commands and must
+SaveConfig = true is refused at startup: it cannot be saved to the read-only mount.
+DNS directives may require writable resolver files and log a warning; configure DNS externally. Hooks run privileged commands and must
 be trusted; adapt any hooks requiring writable paths or additional capabilities.
 
 ## Health and connectivity

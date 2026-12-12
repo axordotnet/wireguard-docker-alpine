@@ -22,14 +22,15 @@ Never enable privileged or SYS_MODULE. Load host modules outside this image.
 Mount only trusted configuration, read-only, mode 0600. wg-quick hooks execute
 arbitrary commands with the container's network privileges and may appear in
 logs. Keep secrets out of hooks, image layers, environment dumps and Git.
-Do not use SaveConfig with read-only mounts. DNS directives modify resolver files and may fail with read-only mounts; prefer external DNS configuration.
+SaveConfig = true is refused at startup because the mount is read-only. DNS directives modify resolver files and may fail with read-only mounts; prefer external DNS configuration.
 The healthcheck checks interface presence, not remote reachability or a handshake.
 This image provides no automatic kill switch. A failed tunnel can leave ordinary
 routes usable; enforce any fail-closed requirements in a separately reviewed firewall.
 
 ## Supply chain and updates
 
-Actions use immutable commit SHAs, tracked by Dependabot. Alpine patch versions
+Actions use immutable commit SHAs, tracked by Dependabot with a three-day cooldown
+before new action releases are proposed. Alpine patch versions
 are explicit and tracked daily. Daily uncached builds refresh installed APK
 packages, including base packages. All image vulnerabilities are reported;
 fixable HIGH/CRITICAL findings block publication. Unfixed findings remain visible.

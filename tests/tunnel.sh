@@ -10,7 +10,7 @@ network="$prefix-net"
 a="$prefix-a"
 b="$prefix-b"
 cleanup() {
-  docker rm -f "$a" "$b" >/dev/null 2>&1 || true
+  docker rm -f "$a" "$b" "$prefix-saveconfig" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf -- "$tmp"
 }
@@ -46,6 +46,12 @@ mkdir "$tmp/placeholder"
 printf '[Interface]\nPrivateKey = REPLACE_ME\n' > "$tmp/placeholder/wg-proxy.conf"
 if docker run --rm "${hardening[@]}" -v "$tmp/placeholder:/etc/wireguard:ro" "$image" >/dev/null 2>&1; then
   echo 'Placeholder configuration was accepted'; exit 1
+fi
+mkdir "$tmp/saveconfig"
+sed 's/^ListenPort = /SaveConfig = true\nListenPort = /' "$tmp/a/wg-proxy.conf" > "$tmp/saveconfig/wg-proxy.conf"
+if timeout 60 docker run --rm --name "$prefix-saveconfig" "${hardening[@]}" -v "$tmp/saveconfig:/etc/wireguard:ro" "$image" > "$tmp/saveconfig.log" 2>&1 \
+  || ! grep -q 'SaveConfig = true is not supported' "$tmp/saveconfig.log"; then
+  echo 'SaveConfig with a read-only mount was accepted'; exit 1
 fi
 # Confirm that the selected implementation is really running.
 for container in "$a" "$b"; do

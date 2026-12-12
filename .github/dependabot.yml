@@ -6,6 +6,13 @@ updates:
       interval: daily
       time: '04:00'
       timezone: Europe/Paris
+    # Let the community spot compromised or broken releases before adoption.
+    cooldown:
+      default-days: 3
+    groups:
+      docker-actions:
+        patterns:
+          - 'docker/*'
     open-pull-requests-limit: 10
   - package-ecosystem: docker
     directory: /
